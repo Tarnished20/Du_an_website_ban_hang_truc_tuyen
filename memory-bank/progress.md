@@ -1,0 +1,57 @@
+# Tiến độ dự án (Progress)
+
+## Đã hoàn thành
+- [x] Việt hóa toàn bộ UI Frontend Next.js 14 và khắc phục font tiếng Việt (`Montserrat` + `Be_Vietnam_Pro`).
+- [x] Dựng khung Monorepo + Backend NestJS + Prisma + Neon PostgreSQL.
+- [x] Đồng bộ Cloudinary + Fix Chatbot Gemini + Chuẩn hóa size `S, M, L, XL` + Cô lập giỏ hàng theo user.
+- [x] Fix Biểu đồ Admin Dashboard (2 biểu đồ: Doanh thu 14 ngày & Đơn hàng theo Trạng thái).
+- [x] Sửa TopBanner (ẩn khi đăng nhập, lưu nút đóng, link `/register`) & xây dựng hệ thống Voucher (`WELCOME20`, `SHOPCO50K`, CRUD Admin, chọn ở Cart/Checkout).
+- [x] Cập nhật Footer (chỉ giữ logo VNPay, trỏ đúng link Tài khoản & tạo trang tĩnh `/info/[slug]`).
+- [x] Fix Supabase OTP Service (dùng REST `fetch` tương thích Node 20) & cấu hình `.env`.
+- [x] Chuẩn hóa Validation SĐT `+84` cho Đăng ký, Hồ sơ, Đặt hàng.
+- [x] Thông số sản phẩm động (`material`, `careInstructions`, `fitType`, `pattern`).
+- [x] Mã vận đơn `GHN-...`, luồng Hoàn / Đổi hàng (`ReturnRequest` cho Khách & Admin/Staff), cập nhật Chatbot AI tra cứu vận đơn.
+- [x] Đồng bộ `rating` và `reviewCount` thực tế từ bảng `Review`.
+- [x] Kiểm tra `tsc --noEmit` (Frontend) & `nest build` (Backend) đạt 0 lỗi.
+- [x] **Đợt 1 (Vá lỗi `[Bắt buộc phải có]`)**:
+  - [x] Order State Machine + trừ kho/voucher nguyên tử + hoàn kho/voucher khi `CANCELLED` hoặc VNPay `FAILED`.
+  - [x] API khách tự hủy đơn `PENDING` (`PATCH /api/orders/:id/cancel`).
+  - [x] VNPay check `vnp_Amount`, idempotency, thêm `GET /api/orders/vnpay-ipn`, bảo vệ `simulate-payment` bằng `ENABLE_MOCK_PAYMENT`.
+  - [x] `JwtStrategy` kiểm tra DB live + fail-fast `JWT_SECRET` ở production + ẩn sản phẩm `isActive: false` với public.
+  - [x] Siết `ReturnsService` (`DELIVERED`, 7 ngày, khóa trạng thái cuối, hoàn kho/hoàn tiền) + thêm `POST /api/upload/return-evidence`.
+  - [x] Vá IDOR `toolLookupOrderTracking` & lưu `userId` vào `ChatLog` + lọc `isActive: true` trong Chatbot tools.
+  - [x] Đồng bộ `AddToCartBtn.tsx` và `frontend/src/app/profile/page.tsx`.
+  - [x] Verify `FE_EXIT=0 BE_EXIT=0`.
+- [x] **Đợt 2 (Tính năng ăn điểm & DevOps)**:
+  - [x] Cập nhật `SUPABASE_URL=https://mkbwxzdktcpkxulgxdyl.supabase.co` trong `.env` và `backend/.env` + xác nhận kết nối `GET /auth/v1/settings` trả HTTP 200 JSON.
+  - [x] Thêm model `AuditLog` + `prisma db push` lên Neon PostgreSQL + `AuditLogsModule` (`GET /api/audit-logs`, `ADMIN` only) + ghi log tại Orders, Returns, Users, Vouchers, Products + tab **Nhật ký** ở `/admin`.
+  - [x] Thêm `GET /api/orders/export` (CSV UTF-8 BOM) + nút **Xuất CSV** trong tab Đơn hàng ở `/admin`.
+  - [x] Cài `@nestjs/swagger@^7.4.2` + `swagger-ui-express`, mở tài liệu API tại `/api/docs`.
+  - [x] Thêm 8 unit tests (`test/vnpay.service.spec.ts`, `test/vouchers.service.spec.ts`) bằng `node:test`, nối `npm test` vào `backend/package.json` và `.github/workflows/ci-cd.yml`.
+  - [x] Verify `FE_EXIT=0`, `BE_EXIT=0`, `8/8` unit tests pass.
+- [x] **Sửa 3 lỗi UX / Auth sau kiểm thử thực tế**:
+  - [x] Fix `SupabaseService` không gửi `Bearer` header cho `sb_publishable_...` và báo lỗi HTTP/non-JSON chính xác.
+  - [x] `GET /api/users` mặc định ẩn user chưa xác thực OTP (`isVerified: false`).
+  - [x] Nới lỏng validate SĐT Việt Nam (`0...`, `84...`, `+84...`) + tự chuẩn hóa về `+84...` ở Backend (`FE_EXIT=0 BE_EXIT=0 TEST_EXIT=0`).
+- [x] **Đợt 3 (Swagger tags + Wishlist + Sổ địa chỉ)**:
+  - [x] Gắn `@ApiTags()` & `@ApiBearerAuth()` cho toàn bộ controller Backend (`/api/docs`).
+  - [x] Thêm schema `WishlistItem` & `Address` (đã `prisma db push` lên Neon DB).
+  - [x] Tạo module `wishlist/` & `addresses/` ở Backend và đăng ký trong `app.module.ts`.
+  - [x] Thêm `WishlistProvider`, nút tim `WishlistButton` trên `ProductCard`, component `ProfileExtras` (Yêu thích + Sổ địa chỉ) trong `/profile`, và chọn nhanh địa chỉ ở `/checkout`.
+  - [x] Verify `FE_EXIT=0`, `BE_EXIT=0`, `8/8` unit tests pass.
+- [x] **Bước 1 Đề cương (Tuần 11–12: Docker Compose & Tài liệu)**:
+  - [x] Tạo Prisma initial migration (`backend/prisma/migrations/0_init/migration.sql` không BOM + `migration_lock.toml`).
+  - [x] Cập nhật `backend/Dockerfile` (`apk add --no-cache openssl`, copy `tsconfig.json` vào `runner`).
+  - [x] Inline `slugify` trong `backend/prisma/seed.ts` để seed chạy trực tiếp trong container.
+  - [x] Cập nhật `docker-compose.yml` (`ENABLE_MOCK_PAYMENT`, fallback Supabase env, `backend` healthcheck `/api/health`, `COMPOSE_CONFIG_EXIT=0`).
+  - [x] Tạo `README.md` hướng dẫn chạy Docker Compose, seed dữ liệu và tài khoản demo.
+  - [x] Chạy thực tế 4 container (`postgres`, `backend`, `frontend`, `nginx`) **Healthy/Started**, `SEED_EXIT=0`, probe `http://localhost/`, `/api/health`, `/api/docs` đều `200 OK`.
+- [x] **Đổi bộ nhận diện thương hiệu sang `MONOA`**:
+  - [x] Thay thế toàn bộ text hiển thị `SHOP.CO` / `Shop.co` / `Shopco` → `MONOA` trên Header (desktop/mobile), Footer, metadata `layout.tsx`, trang `/register`, `/info/[slug]`, Chatbot widget & system prompt, Swagger `/api/docs`, `README.md`, `frontend/README.md` và workflow `.github/workflows/ci-cd.yml` (giữ nguyên tên biến/container/email seed để không gãy hệ thống).
+  - [x] Thay toàn bộ link GitHub/liên hệ của template cũ sang `Tarnished20` (`Du_an_website_ban_hang_truc_tuyen`, `duongnd1924@gmail.com`).
+
+## Dấu hiệu bàn giao / Cần làm tiếp theo
+- [ ] **Bước 2 Đề cương (Tuần 13)**: Đã sửa `IMAGE_OWNER` lowercase trong `.github/workflows/ci-cd.yml` và quét sạch secret. Cần đổi `git remote origin` sang repo GitHub của Dương, commit & push `main` rồi xác nhận CI/CD chạy xanh + push 2 image lên GHCR.
+- [ ] **Bước 3 Đề cương (Tuần 14)**: Deploy VPS Ubuntu + Nginx + Let's Encrypt HTTPS + cấu hình GitHub Secrets auto-deploy.
+- [ ] Chỉnh lại Custom SMTP Gmail (App Password 16 ký tự, port 465/587) trên Supabase Dashboard để gửi OTP không bị `504`.
+- [ ] **Bước 4 Đề cương (Tuần 15–16)**: Kiểm thử E2E trên môi trường Docker/VPS & hoàn thiện báo cáo/slide bảo vệ.

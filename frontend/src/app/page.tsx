@@ -1,0 +1,88 @@
+import ProductListSec from "@/components/common/ProductListSec";
+import Brands from "@/components/homepage/Brands";
+import DressStyle from "@/components/homepage/DressStyle";
+import Header from "@/components/homepage/Header";
+import Reviews from "@/components/homepage/Reviews";
+import {
+  newArrivalsData as fallbackNewArrivals,
+  reviewsData as fallbackReviews,
+  topSellingData as fallbackTopSelling,
+} from "@/data/mockProducts";
+import { apiFetch } from "@/lib/api";
+import { mapApiProduct, Product } from "@/types/product.types";
+import { Review } from "@/types/review.types";
+
+export const dynamic = "force-dynamic";
+
+async function loadHomeData(): Promise<{
+  newArrivals: Product[];
+  topSelling: Product[];
+  reviews: Review[];
+}> {
+  try {
+    const [newRes, bestRes, revRes] = await Promise.all([
+      apiFetch<{ items: any[] }>("/products?isNewArrival=true&limit=8"),
+      apiFetch<{ items: any[] }>("/products?isBestSeller=true&limit=8"),
+      apiFetch<any[]>("/reviews"),
+    ]);
+
+    const newArrivals =
+      newRes.items?.length > 0
+        ? newRes.items.map(mapApiProduct)
+        : fallbackNewArrivals;
+    const topSelling =
+      bestRes.items?.length > 0
+        ? bestRes.items.map(mapApiProduct)
+        : fallbackTopSelling;
+    const reviews =
+      revRes?.length > 0
+        ? revRes.map((r) => ({
+            id: r.id,
+            user: r.user?.name || "Khách hàng",
+            content: `"${r.content}"`,
+            rating: r.rating,
+            date: new Date(r.createdAt).toLocaleDateString("vi-VN"),
+          }))
+        : fallbackReviews;
+
+    return { newArrivals, topSelling, reviews };
+  } catch {
+    return {
+      newArrivals: fallbackNewArrivals,
+      topSelling: fallbackTopSelling,
+      reviews: fallbackReviews,
+    };
+  }
+}
+
+export default async function Home() {
+  const { newArrivals, topSelling, reviews } = await loadHomeData();
+
+  return (
+    <>
+      <Header />
+      <Brands />
+      <main className="my-[50px] sm:my-[72px]">
+        <ProductListSec
+          title="HÀNG MỚI VỀ"
+          data={newArrivals}
+          viewAllLink="/shop?isNewArrival=true"
+        />
+        <div className="max-w-frame mx-auto px-4 xl:px-0">
+          <hr className="h-[1px] border-t-black/10 my-10 sm:my-16" />
+        </div>
+        <div className="mb-[50px] sm:mb-20">
+          <ProductListSec
+            title="BÁN CHẠY NHẤT"
+            data={topSelling}
+            viewAllLink="/shop?sort=popular"
+          />
+        </div>
+        <div className="mb-[50px] sm:mb-20">
+          <DressStyle />
+        </div>
+        <Reviews data={reviews} />
+      </main>
+    </>
+  );
+}
